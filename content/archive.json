@@ -1,5 +1,31 @@
 [
   {
+    "id": 27,
+    "dynastyKey": "song",
+    "modelIdx": 15,
+    "name": "春秋 · 莲鹤方壶（礼器之源特展）",
+    "kiln": "中原青铜铸造 · 河南新郑郑公大墓",
+    "level": "镇馆特展 · 宋瓷仿古礼器之源",
+    "size": "通高 117.0 cm · 口径 30.5 cm · 腹宽 54.0 cm",
+    "img": "./images/collection/SpringAutumn_LianheFanghu_Preview.webp",
+    "tags": [
+      "镇馆特展",
+      "礼器之源",
+      "双龙承莲",
+      "引吭立鹤"
+    ],
+    "desc": "河南博物院镇馆之宝，春秋青铜礼器巅峰。双层莲瓣顶立展翅仙鹤，回首双龙耳配立体蟠螭浮雕，直接启发了南宋官窑八方贯耳瓶等宋代仿古瓷器造型。",
+    "museum": "河南博物院（原件参考）",
+    "accessionNo": "—",
+    "glazeKey": "bronze",
+    "source": {
+      "status": "type-reference",
+      "claimedInstitution": "河南博物院 / 故宫博物院",
+      "checkedAt": "2026-12-14",
+      "note": "原创高精 Blender 5.2 数字复原特展模型（源自《鹤鸣中原》），用于与宋代仿古名瓷同台溯源比对。"
+    }
+  },
+  {
     "id": 1,
     "dynastyKey": "song",
     "modelIdx": 0,

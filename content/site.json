@@ -22,10 +22,10 @@
       "zh": "雨过天青云破处，这般颜色做将来。这里用三维建模复原十件宋元明清名窑器型，带你看清一件瓷器，亲手造一件瓷器，再回到它所在的时代。",
       "en": "Ten ceramic forms from the Song to Qing dynasties, reconstructed in 3D: look closely at a vessel, shape one yourself, then step back into its time."
     },
-    "featuredVesselId": "guan-octagonal-vase",
-    "featuredCaption": { "zh": "南宋官窑·八方贯耳弦纹瓶（Blender 建模复原，实时渲染）", "en": "Southern Song Guan ware octagonal vase (Blender reconstruction, real-time)" },
+    "featuredVesselId": "spring-autumn-lianhe-fanghu",
+    "featuredCaption": { "zh": "春秋·莲鹤方壶（礼器之源特展 · 可一键切换鉴赏南宋官窑八方贯耳瓶）", "en": "Spring & Autumn Lotus & Crane Bronze Hu (Special Exhibition · Switchable to Song Guan Vase)" },
     "stats": [
-      { "value": "10 + 5", "label": { "zh": "三维器物", "en": "3D vessels" }, "note": { "zh": "10 件建模复原 · 5 件 CC0 对照标本", "en": "10 reconstructions · 5 CC0 reference specimens" } },
+      { "value": "1 + 10 + 5", "label": { "zh": "三维器物", "en": "3D vessels" }, "note": { "zh": "1 件青铜礼器特展 · 10 件名瓷复原 · 5 件 CC0 标本", "en": "1 bronze ritual centerpiece · 10 ceramic reconstructions · 5 CC0 specimens" } },
       { "value": "12", "label": { "zh": "制瓷工序", "en": "making steps" }, "note": { "zh": "可互动的工序图解", "en": "interactive process diagrams" } },
       { "value": "1300 ℃", "label": { "zh": "烧成模拟", "en": "firing simulation" }, "note": { "zh": "拉坯、施釉到出窑", "en": "throwing, glazing, firing" } },
       { "value": "16", "label": { "zh": "窑口", "en": "kiln sites" }, "note": { "zh": "窑系地图与年表", "en": "map and timeline" } }

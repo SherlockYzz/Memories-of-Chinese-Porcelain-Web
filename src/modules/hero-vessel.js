@@ -25,6 +25,8 @@ let resizeObserver = null;
 let viewObserver = null;
 let vesselHeight = 2.2;
 let vesselRadius = 0.6;
+let currentHeroVesselId = null;
+const heroModelCache = new Map();
 
 function isLowEnd() {
     const cores = navigator.hardwareConcurrency || 4;
@@ -60,8 +62,17 @@ function buildEnvironment() {
     return envTarget;
 }
 
-function upgradeMaterial(mat, mesh, optics = {}) {
+function upgradeMaterial(mat, mesh, optics = {}, isBronzeVessel = false) {
     if (!mat) return mat;
+    const isBronze = isBronzeVessel || /bronze|metal|gold/i.test(mat.name || '');
+    if (isBronze) {
+        if (mat.isMeshStandardMaterial) {
+            mat.envMapIntensity = 1.32;
+            mat.side = THREE.DoubleSide;
+            mat.needsUpdate = true;
+        }
+        return mat;
+    }
     let target = mat;
     if (mat.isMeshStandardMaterial && !mat.isMeshPhysicalMaterial) {
         const physical = new THREE.MeshPhysicalMaterial();
@@ -171,13 +182,112 @@ function syncLoop() {
     if (!should && renderer) renderFrame();
 }
 
-function start3D(ctx) {
+function updateHeroSwitcherUI(vesselId) {
+    if (!stage) return;
+    const vessel = data.byId('vessels', vesselId);
+    stage.querySelectorAll('[data-hero-switch]').forEach((btn) => {
+        const active = btn.getAttribute('data-hero-switch') === vesselId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    const poster = $('[data-hero-poster]', stage);
+    if (poster && vessel && vessel.model && vessel.model.previewImg) {
+        poster.src = vessel.model.previewImg;
+        poster.alt = `${vessel.name} 预览图`;
+    }
+    const macroLabel = $('[data-hero-macro-label]', stage);
+    if (macroLabel) {
+        macroLabel.textContent = (vessel && vessel.defaultGlaze === 'bronze') ? '纹饰微距' : '开片微距';
+    }
+    const captionEl = $('[data-hero-caption-text]', stage);
+    if (captionEl && vessel) {
+        captionEl.textContent = vessel.defaultGlaze === 'bronze'
+            ? '春秋·莲鹤方壶（礼器之源特展 · 可一键切换鉴赏南宋官窑八方贯耳瓶）'
+            : '南宋官窑·八方贯耳弦纹瓶（默认初始宋瓷 · 仿青铜礼器造型，实时渲染）';
+    }
+}
+
+function mountHeroVessel(vesselId) {
+    if (!renderer || !pivot) return;
+    const vessel = data.byId('vessels', vesselId);
+    if (!vessel || !vessel.model || !THREE.GLTFLoader) return;
+    currentHeroVesselId = vesselId;
+    updateHeroSwitcherUI(vesselId);
+
+    const showModel = (root) => {
+        if (!renderer || currentHeroVesselId !== vesselId) return;
+        while (pivot.children.length > 0) {
+            pivot.remove(pivot.children[0]);
+        }
+        pivot.add(root);
+        const box = new THREE.Box3().setFromObject(root);
+        const size = box.getSize(new THREE.Vector3());
+        vesselRadius = Math.max(size.x, size.z) * 0.5;
+        const isBronze = vessel.defaultGlaze === 'bronze';
+        // 微距镜头：青铜莲鹤方壶聚焦莲瓣与蟠螭龙纹，宋官窑聚焦器腹冰裂开片
+        macroCamera.position.set(
+            vesselRadius * (isBronze ? 0.35 : 0.55),
+            vesselHeight * (isBronze ? 0.62 : 0.44),
+            vesselRadius + (isBronze ? 1.45 : 1.35)
+        );
+        macroCamera.lookAt(vesselRadius * 0.12, vesselHeight * (isBronze ? 0.58 : 0.42), 0);
+        resize();
+        setState('ready');
+        notifyHeroReady('ready');
+        syncLoop();
+    };
+
+    if (heroModelCache.has(vesselId)) {
+        showModel(heroModelCache.get(vesselId));
+        return;
+    }
+
+    setState('loading', i18n.tr('正在载入器物模型…'));
+    const loader = new THREE.GLTFLoader();
+    const loadHeroGlb = (retriesLeft) => {
+        const onParsed = (gltf) => {
+            if (!renderer) return;
+            const root = gltf.scene;
+            const isBronze = vessel.defaultGlaze === 'bronze';
+            const glazeEntry = data.byId('glazes', vessel.defaultGlaze || 'tianqing') || {};
+            const optics = glazeEntry.optics || {};
+            root.traverse((o) => {
+                if (o.isMesh) {
+                    o.material = Array.isArray(o.material)
+                        ? o.material.map((m) => upgradeMaterial(m, o, optics, isBronze))
+                        : upgradeMaterial(o.material, o, optics, isBronze);
+                }
+            });
+            fitVessel(root);
+            heroModelCache.set(vesselId, root);
+            showModel(root);
+        };
+        const onFail = () => {
+            if (retriesLeft > 0 && renderer) {
+                setTimeout(() => loadHeroGlb(retriesLeft - 1), 600);
+                return;
+            }
+            if (pivot.children.length === 0) {
+                teardown3D();
+                setState('fallback');
+                notifyHeroReady('fallback');
+            }
+        };
+        fetchGlbBuffer(vessel.model.path)
+            .then((buf) => loader.parse(buf.slice(0), '', onParsed, onFail))
+            .catch(onFail);
+    };
+    loadHeroGlb(1);
+}
+
+function start3D(ctx, initialVesselId) {
     if (renderer || !canvas) return;
     if (!webglAvailable()) {
         setState('fallback');
         return;
     }
-    const vessel = data.byId('vessels', data.get('site').hero.featuredVesselId);
+    const targetId = initialVesselId || data.get('site').hero.featuredVesselId;
+    const vessel = data.byId('vessels', targetId);
     if (!vessel || !vessel.model || !THREE.GLTFLoader) {
         setState('fallback');
         return;
@@ -195,7 +305,7 @@ function start3D(ctx) {
     renderer.setClearColor(0x000000, 0);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 1.02;
 
     scene = new THREE.Scene();
     scene.environment = buildEnvironment();
@@ -204,11 +314,11 @@ function start3D(ctx) {
     pivot = new THREE.Group();
     scene.add(pivot);
 
-    scene.add(new THREE.HemisphereLight(0xdfeef2, 0x1a1410, 0.55));
-    const key = new THREE.DirectionalLight(0xfff0d8, 1.25);
+    scene.add(new THREE.HemisphereLight(0xdfeef2, 0x1a1410, 0.65));
+    const key = new THREE.DirectionalLight(0xfff0d8, 1.35);
     key.position.set(3.2, 5.5, 4.2);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xbfe3ec, 0.7);
+    const rim = new THREE.DirectionalLight(0xbfe3ec, 0.78);
     rim.position.set(-4, 3, -4.5);
     scene.add(rim);
 
@@ -226,44 +336,7 @@ function start3D(ctx) {
     shadow.position.y = 0.002;
     scene.add(shadow);
 
-    const loader = new THREE.GLTFLoader();
-    const loadHeroGlb = (retriesLeft) => {
-        const onParsed = (gltf) => {
-            if (!renderer) return; // 加载途中模块被销毁
-            const root = gltf.scene;
-            const glazeEntry = data.byId('glazes', vessel.defaultGlaze || 'tianqing') || {};
-            const optics = glazeEntry.optics || {};
-            root.traverse((o) => {
-                if (o.isMesh) {
-                    o.material = Array.isArray(o.material)
-                        ? o.material.map((m) => upgradeMaterial(m, o, optics))
-                        : upgradeMaterial(o.material, o, optics);
-                }
-            });
-            fitVessel(root);
-            pivot.add(root);
-            // 微距镜头：对准器腹偏上的釉面，从侧前方近距离取景
-            macroCamera.position.set(vesselRadius * 0.55, vesselHeight * 0.44, vesselRadius + 1.35);
-            macroCamera.lookAt(vesselRadius * 0.2, vesselHeight * 0.42, 0);
-            resize();
-            setState('ready');
-            notifyHeroReady('ready');
-            syncLoop();
-        };
-        const onFail = () => {
-            if (retriesLeft > 0 && renderer) {
-                setTimeout(() => loadHeroGlb(retriesLeft - 1), 600);
-                return;
-            }
-            teardown3D();
-            setState('fallback');
-            notifyHeroReady('fallback');
-        };
-        fetchGlbBuffer(vessel.model.path)
-            .then((buf) => loader.parse(buf.slice(0), '', onParsed, onFail))
-            .catch(onFail);
-    };
-    loadHeroGlb(1);
+    mountHeroVessel(targetId);
 
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
@@ -303,6 +376,7 @@ function teardown3D() {
     if (viewObserver) viewObserver.disconnect();
     resizeObserver = viewObserver = null;
     if (scene) {
+        heroModelCache.clear();
         scene.traverse((o) => {
             if (o.geometry) o.geometry.dispose();
             const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
@@ -365,7 +439,16 @@ export default defineModule({
     },
     onLangChange: renderStats,
     actions: {
-        enableHero3D: () => moduleCtx && start3D(moduleCtx)
+        enableHero3D: () => moduleCtx && start3D(moduleCtx, currentHeroVesselId),
+        switchHeroVessel: (_ctx, vesselId) => {
+            if (!vesselId) return;
+            updateHeroSwitcherUI(vesselId);
+            if (renderer) {
+                mountHeroVessel(vesselId);
+            } else if (moduleCtx && webglAvailable()) {
+                start3D(moduleCtx, vesselId);
+            }
+        }
     },
     api: { state: () => (stage ? stage.getAttribute('data-state') : 'none') }
 });

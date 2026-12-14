@@ -4,7 +4,7 @@
         <div class="section-title-group">
             <span class="badge bg-tianqing-deep text-white mb-3">
                 <i class="fa-solid fa-cube text-amber-200" aria-hidden="true"></i>
-                <span>Three.js 物理釉面渲染 · 10 件建模复原器型 · 5 件 CC0 对照标本</span>
+                <span>Three.js 物理渲染 · 1 件春秋青铜礼器特展 · 10 件名瓷复原 · 5 件 CC0 对照标本</span>
             </span>
             <h2 data-i18n="3d.sectionTitle">名窑名瓷 · 三维数字研鉴展馆</h2>
             <p class="section-subtitle" data-i18n="3d.sectionSub">依据馆藏公开器型进行 Blender 参数化建模复原，配合第三方 CC0 现代对照标本 · 支持单器精鉴、展厅漫游与剖面观察</p>
@@ -35,7 +35,7 @@
             <div class="lg:col-span-7">
                 <div class="three-canvas-container" id="three-stage-container">
                     <!-- 3D 展馆首帧高清预览垫底图（模型就绪前即时展示器物全貌，杜绝黑屏等待） -->
-                    <img id="three-stage-poster" src="images/collection/SongGuanYao_Ultra_Preview.webp" alt="南宋官窑八方贯耳弦纹瓶预览" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6% 10% 14%;background:radial-gradient(circle at 50% 42%,#1d2e38 0%,#0b1116 70%);z-index:2;pointer-events:none;transition:opacity 0.45s ease;">
+                    <img id="three-stage-poster" src="images/collection/SpringAutumn_LianheFanghu_Preview.webp" alt="春秋莲鹤方壶特展预览" loading="lazy" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6% 10% 14%;background:radial-gradient(circle at 50% 42%,#1d2e38 0%,#0b1116 70%);z-index:2;pointer-events:none;transition:opacity 0.45s ease;">
                     <!-- 3D 展馆首屏温润骨架屏加载过渡 -->
                     <div id="three-stage-loader" class="three-stage-loader" style="display: none; opacity: 0;">
                         <div class="celadon-pulse-ring"></div>
@@ -166,20 +166,39 @@
                     </div>
                 </div>
 
-                <!-- 器型切换标签栏 (全量 15 款器型：10 件 Blender 建模复原 + 5 件 Poly Haven CC0 对照标本) -->
+                <!-- 器型切换标签栏 (全量 16 款器型：1 件春秋青铜礼器特展 + 10 件 Blender 建模复原名瓷 + 5 件 Poly Haven CC0 对照标本) -->
                 <div class="mt-4 p-4 sm:p-5 rounded-2xl feature-card space-y-3.5">
+                    <!-- 镇馆特展主位：春秋·莲鹤方壶（礼器之源） -->
+                    <div class="pb-3 border-b border-amber-400/30">
+                        <div class="text-xs text-text-muted font-serif-cn mb-2 flex flex-wrap items-center justify-between gap-2">
+                            <span class="flex items-center gap-1.5 font-semibold text-amber-500">
+                                <i class="fa-solid fa-crown text-amber-400" aria-hidden="true"></i>
+                                <span>【礼器之源 · 镇馆主展特展 (默认初始主展品)】</span>
+                            </span>
+                            <span class="text-[11px] text-text-muted">源自《鹤鸣中原》高精 PBR 烘焙 · 宋瓷仿古礼器母本</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button class="model-btn px-3.5 py-2 text-xs rounded-xl bg-tianqing-deep text-white ring-2 font-serif-cn transition-all shadow-sm flex items-center gap-1.5 hover:shadow-md" data-action="loadPorcelainModel(15)">
+                                <i class="fa-solid fa-crown text-[10px] text-amber-300" aria-hidden="true"></i>特展 · 春秋莲鹤方壶 (礼器之源)
+                            </button>
+                            <button type="button" class="px-3 py-2 text-xs rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-400/40 font-serif-cn transition-all flex items-center gap-1.5 hover:bg-amber-500/25" data-action="compareBronzeWithDefaultPorcelain()">
+                                <i class="fa-solid fa-code-compare text-[11px]" aria-hidden="true"></i><span>与默认宋瓷（南宋官窑贯耳瓶）同台比对</span>
+                            </button>
+                        </div>
+                    </div>
+
                     <!-- 第一组：十件名窑器型建模复原 -->
                     <div>
                         <div class="text-xs text-text-muted font-serif-cn mb-2 flex flex-wrap items-center justify-between gap-2">
                             <span class="flex items-center gap-1.5 font-medium text-amber-500">
                                 <i class="fa-solid fa-cube text-amber-400" aria-hidden="true"></i>
-                                <span>【名窑代表器型 · Blender 参数化建模复原 (10件)】</span>
+                                <span>【名窑代表器型 · Blender 参数化建模复原 (10件 · 含默认宋瓷)】</span>
                             </span>
                             <span class="text-[11px] text-text-muted">1024px 烘焙贴图 · 双层清漆与物理釉色着色</span>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <button class="model-btn px-3 py-1.5 text-xs rounded-xl bg-tianqing-deep text-white ring-2 font-serif-cn transition-all shadow-sm flex items-center gap-1.5 hover:shadow-md" data-action="loadPorcelainModel(0)">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>① 八方贯耳瓶 (南宋官窑)
+                            <button class="model-btn px-3 py-1.5 text-xs rounded-xl bg-yuebai text-text-body font-serif-cn transition-all shadow-sm flex items-center gap-1.5 hover:bg-tianqing-light/30" data-action="loadPorcelainModel(0)">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>① 八方贯耳瓶 (南宋官窑 · 仿古宋瓷代表)
                             </button>
                             <button class="model-btn px-3 py-1.5 text-xs rounded-xl bg-yuebai text-text-body font-serif-cn transition-all shadow-sm flex items-center gap-1.5 hover:bg-tianqing-light/30" data-action="loadPorcelainModel(1)">
                                 <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>② 莲花式温碗 (北宋汝窑)

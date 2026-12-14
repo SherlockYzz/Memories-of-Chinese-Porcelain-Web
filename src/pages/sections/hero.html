@@ -29,11 +29,20 @@
 
         <figure class="hero__stage" data-hero-stage data-state="idle">
             <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
-            <img class="hero__poster" data-hero-poster src="images/collection/SongGuanYao_Ultra_Preview.webp" width="640" height="640"
-                 alt="南宋官窑八方贯耳弦纹瓶的建模复原预览图" fetchpriority="high" decoding="async">
+            <img class="hero__poster" data-hero-poster src="images/collection/SpringAutumn_LianheFanghu_Preview.webp" width="640" height="640"
+                 alt="春秋莲鹤方壶高精三维复原预览图" fetchpriority="high" decoding="async">
+
+            <div class="hero__switcher" role="tablist" aria-label="首屏主展器物切换">
+                <button type="button" class="hero__switch-btn is-active" data-hero-switch="spring-autumn-lianhe-fanghu" data-action="switchHeroVessel('spring-autumn-lianhe-fanghu')" role="tab" aria-selected="true">
+                    <i class="fa-solid fa-crown" aria-hidden="true"></i><span>春秋·莲鹤方壶</span>
+                </button>
+                <button type="button" class="hero__switch-btn" data-hero-switch="guan-octagonal-vase" data-action="switchHeroVessel('guan-octagonal-vase')" role="tab" aria-selected="false">
+                    <i class="fa-solid fa-gem" aria-hidden="true"></i><span>南宋官窑·贯耳瓶</span>
+                </button>
+            </div>
 
             <div class="hero__macro" data-hero-macro aria-hidden="true">
-                <span class="hero__macro-label" data-i18n="hero.macro">开片微距</span>
+                <span class="hero__macro-label" data-hero-macro-label data-i18n="hero.macro">纹饰微距</span>
             </div>
 
             <div class="hero__loader" data-hero-loader role="status" aria-live="polite">
@@ -47,7 +56,7 @@
 
             <figcaption class="hero__caption">
                 <span class="source-badge source-badge--project"><i class="fa-solid fa-cube" aria-hidden="true"></i><span data-i18n="hero.badge">三维数字复原</span></span>
-                <span data-content="site:hero.featuredCaption">{{content:site.hero.featuredCaption.zh}}</span>
+                <span data-hero-caption-text data-content="site:hero.featuredCaption">{{content:site.hero.featuredCaption.zh}}</span>
             </figcaption>
         </figure>
     </div>

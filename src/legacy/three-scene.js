@@ -37,14 +37,15 @@ let showHotspots = true;
 let exhibitionMode = 'inspector'; // 'inspector' | 'hall' | 'cutaway'
 let curatorialTourActive = false;
 let tourTimer = null;
-let currentModelIndex = 0;
+const DEFAULT_GALLERY_MODEL_INDEX = 15; // 春秋·莲鹤方壶（礼器之源镇馆特展）
+let currentModelIndex = DEFAULT_GALLERY_MODEL_INDEX;
 
 /**
  * -------------------------------------------------------------
  * 华夏古瓷 3D 展馆升华：双器并列同台比对 (Dual Vessel Comparison) 与 纯净沉浸观赏 (Zen Mode)
  * -------------------------------------------------------------
  */
-let compareRightModelIndex = 1;
+let compareRightModelIndex = 0; // 默认右侧对照：南宋官窑·八方贯耳弦纹瓶（仿古青铜礼器宋瓷代表）
 let compareRightGroup = null;
 let compareRightPedestal = null;
 let isZenMode = false;
@@ -369,10 +370,11 @@ function loadSingleMasterTreasure(idx, callback, isPriority = false) {
 }
 
 function preloadMasterTreasures(callback) {
-    // 优先拉取当前展示的 0 号器物
-    loadSingleMasterTreasure(0, (scene) => {
+    // 优先拉取默认主展品（春秋·莲鹤方壶），随后静默预热 0 号南宋官窑八方贯耳瓶
+    loadSingleMasterTreasure(DEFAULT_GALLERY_MODEL_INDEX, (scene) => {
         hideThreeStageLoader();
         if (callback) callback(scene);
+        loadSingleMasterTreasure(0, null, false);
     }, true);
 }
 
@@ -1425,7 +1427,7 @@ function buildGeometry(typeIndex, customGlaze = null) {
                             const gCfg = glazePalettes[mInfo.defaultGlaze || 'tianqing'] || {};
                             const opt = gCfg.optics || {};
                             const matName = (child.material.name || '').toLowerCase();
-                            const isMetalPart = matName.includes('gold') || matName.includes('metal');
+                            const isMetalPart = matName.includes('gold') || matName.includes('metal') || matName.includes('bronze') || (mInfo.defaultGlaze === 'bronze');
 
                             // 为 4~7 号原贴图失真器物（钧窑迷彩/元青花蓝点/霁红塑料/洋彩贴块）替换博物馆级高清物理贴图
                             if (!isMetalPart && (typeIndex === 4 || typeIndex === 5 || typeIndex === 6 || typeIndex === 7)) {
@@ -1445,8 +1447,12 @@ function buildGeometry(typeIndex, customGlaze = null) {
                             }
 
                             child.material.envMap = envMapTexture;
-                            child.material.envMapIntensity = 0.88;
-                            if (child.material.roughnessMap && typeIndex < 4) {
+                            child.material.envMapIntensity = isMetalPart ? 1.32 : 0.88;
+                            if (isMetalPart && (child.material.roughnessMap || child.material.metalnessMap)) {
+                                // 完整保留青铜礼器烘焙的 ORM 金属度与粗糙度贴图
+                                child.material.roughness = 1.0;
+                                child.material.metalness = 1.0;
+                            } else if (child.material.roughnessMap && typeIndex < 4) {
                                 child.material.roughness = 0.95;
                             } else {
                                 child.material.roughness = typeof gCfg.roughness === 'number' ? gCfg.roughness : 0.14;
@@ -1460,8 +1466,10 @@ function buildGeometry(typeIndex, customGlaze = null) {
                             if (!isMetalPart) {
                                 child.material.metalness = 0.0;
                             }
-                            child.material.clearcoat = isMetalPart ? 0.5 : (typeof gCfg.clearcoat === 'number' ? gCfg.clearcoat : 0.96);
-                            child.material.clearcoatRoughness = typeof gCfg.clearcoatRoughness === 'number' ? gCfg.clearcoatRoughness : 0.06;
+                            if (!isMetalPart) {
+                                child.material.clearcoat = typeof gCfg.clearcoat === 'number' ? gCfg.clearcoat : 0.96;
+                                child.material.clearcoatRoughness = typeof gCfg.clearcoatRoughness === 'number' ? gCfg.clearcoatRoughness : 0.06;
+                            }
                             child.material.clippingPlanes = activePlanes;
                             child.material.clipShadows = true;
                             child.material.side = THREE.DoubleSide;
@@ -2102,7 +2110,7 @@ function initThreeJS() {
             preloadMasterTreasures(triggerEnvProps);
             setTimeout(triggerEnvProps, 4500);
         }
-        loadPorcelainModel(0);
+        loadPorcelainModel(DEFAULT_GALLERY_MODEL_INDEX);
         // 彻底取消首屏并发争抢：其余模型由鼠标意图悬停与空闲低频调度按需装载
         // scheduleBackgroundModelPreload();
 
@@ -2252,8 +2260,12 @@ function renderComparisonPanelDOM() {
         stage.appendChild(panel);
     }
 
-    const leftData = (typeof porcelainComparisonData !== 'undefined') ? (porcelainComparisonData[currentModelIndex] || porcelainComparisonData[0]) : null;
-    const rightData = (typeof porcelainComparisonData !== 'undefined') ? (porcelainComparisonData[compareRightModelIndex] || porcelainComparisonData[1]) : null;
+    const findComp = (idx, fallbackIdx) => {
+        if (typeof porcelainComparisonData === 'undefined') return null;
+        return porcelainComparisonData.find(c => c && c.id === idx) || porcelainComparisonData[idx] || porcelainComparisonData[fallbackIdx];
+    };
+    const leftData = findComp(currentModelIndex, 0);
+    const rightData = findComp(compareRightModelIndex, 1);
 
     if (!leftData || !rightData) return;
 
@@ -3717,6 +3729,18 @@ function highlightActiveGlazeBtn(glazeKey) {
     });
 }
 
+function compareBronzeWithDefaultPorcelain() {
+    currentModelIndex = DEFAULT_GALLERY_MODEL_INDEX;
+    compareRightModelIndex = 0;
+    if (typeof switchExhibitionMode === 'function') {
+        switchExhibitionMode('comparison');
+    }
+    if (typeof showToast === 'function') {
+        showToast('已开启双器同台比对：春秋·莲鹤方壶（左） vs 南宋官窑·八方贯耳弦纹瓶（右）');
+    }
+}
+
+window.compareBronzeWithDefaultPorcelain = compareBronzeWithDefaultPorcelain;
 window.preloadMasterTreasures = preloadMasterTreasures;
 window.masterTreasuresMeta = masterTreasuresMeta;
 window.initThreeJS = initThreeJS;

@@ -1196,5 +1196,97 @@
       "engine": "小米 MiMo TTS (mimo-v2.5-tts)",
       "note": "AI 合成博物馆资深讲解语音（白桦音色），对应当前档案。"
     }
+  },
+  {
+    "id": "spring-autumn-lianhe-fanghu",
+    "order": 15,
+    "name": "春秋·莲鹤方壶（礼器之源特展）",
+    "english": "Spring & Autumn Period Bronze Lotus & Crane Rectangular Hu",
+    "period": "春秋中期 (公元前 6 世纪)",
+    "kiln": "中原青铜铸造 · 河南新郑郑公大墓出土",
+    "dimensions": "通高 117.0 cm · 口径 30.5 cm · 腹宽 54.0 cm",
+    "desc": "河南博物院镇馆之宝，春秋青铜礼器巅峰巨制。壶体呈圆角方形，通体满饰立体高浮雕蟠螭纹，颈侧附回首双龙耳，底托双伏兽足；壶盖铸作双层盛放莲瓣，正中矗立一只引颈振翅、蓄势凌霄的青铜仙鹤。作为华夏礼器典范，其方壶轮廓、双耳穿系与礼制规仪直接启发了南宋官窑八方贯耳瓶与北宋钧窑出戟尊等宋代仿古名瓷。",
+    "features": [
+      "顶立振翅仙鹤",
+      "双层镂空莲瓣盖",
+      "回首双龙耳与蟠螭浮雕",
+      "宋瓷仿古礼器源头"
+    ],
+    "defaultGlaze": "bronze",
+    "hotspots": [
+      {
+        "label": "引吭立鹤 · 打破商周沉郁的时代新声",
+        "pos": [
+          0.08,
+          2.12,
+          0.12
+        ],
+        "view": "top"
+      },
+      {
+        "label": "双层莲瓣 · 镂空盛放承托仙鹤",
+        "pos": [
+          -0.36,
+          1.76,
+          0.16
+        ],
+        "view": "front"
+      },
+      {
+        "label": "回首双龙耳 · 失蜡与分铸精工典范",
+        "pos": [
+          0.62,
+          1.34,
+          0.12
+        ],
+        "view": "front"
+      },
+      {
+        "label": "蟠螭浮雕与伏兽足 · 礼制威仪与力学承托",
+        "pos": [
+          -0.38,
+          0.52,
+          0.24
+        ],
+        "view": "bottom"
+      }
+    ],
+    "acousticFreq": 1480,
+    "wallThickness": "青铜分铸厚壁 · 4.5–6.2 mm 范铸合金",
+    "bottom": {
+      "footType": "双伏兽承重圈足 · 雄浑稳健",
+      "firingCraft": "陶范分铸与浑铸结合 · 约 1080℃ 铜锡铅合金熔铸",
+      "clayBody": "青铜合金（铜约 78% · 锡约 16% · 铅约 6%），表面生孔雀石铜绿包浆与鎏金磨蚀光泽",
+      "reignMark": "春秋郑国宗庙重器，通体以礼制蟠螭纹与莲鹤意象彰显国威，无后世窑款",
+      "tips": "对比南宋官窑八方贯耳瓶可见：宋代宫廷慕古三代，将此类青铜方壶的庄严轮廓与双耳礼制化入天青瓷釉之中，成就“泥火承青铜”的千年文脉。"
+    },
+    "group": "special-bronze",
+    "dimensionsBasis": "reference",
+    "acousticNote": "结合青铜礼器合金声学频谱，合成沉厚悠长的编钟余韵。",
+    "model": {
+      "kind": "glb",
+      "path": "models/masterpieces/SpringAutumn_LianheFanghu_Master.glb",
+      "key": "spring_autumn_lianhe_fanghu",
+      "scale": 7.4,
+      "targetHeight": 1.85,
+      "previewImg": "images/collection/SpringAutumn_LianheFanghu_Preview.webp"
+    },
+    "provenance": {
+      "method": "blender-sculpt-bake",
+      "label": "Blender 高精三维复原（《鹤鸣中原》拆解烘焙）",
+      "detail": "源自原创 Blender 5.2 电影级场景《鹤鸣中原》（Heavenward.blend），保留双龙承莲与引吭立鹤 42 组核心部件，经材质边界保护减面与 1024px WebP PBR 自烘焙轻量化导出。",
+      "license": "本项目原创模型（随项目协议发布）"
+    },
+    "reference": {
+      "typeRef": "春秋·莲鹤方壶（河南新郑李家楼郑公大墓出土）",
+      "institution": "河南博物院 / 故宫博物院（成对双器）",
+      "status": "type-reference"
+    },
+    "audio": {
+      "file": "audio/vessel_16.mp3",
+      "kind": "ai-tts",
+      "engine": "Edge Neural TTS (zh-CN-YunjianNeural)",
+      "note": "博物馆沉稳讲解语音，对应春秋莲鹤方壶特展档案。"
+    }
   }
 ]
